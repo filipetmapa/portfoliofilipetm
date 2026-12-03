@@ -170,7 +170,7 @@ em.serif, .serif { font-family: var(--f-serif); font-style: italic; font-weight:
 }
 html.webgl-on #gl { opacity: 1; }
 .noise {
-  position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.05; mix-blend-mode: overlay;
+  position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.035;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -482,11 +482,21 @@ html.webgl-on .svc-fallback { opacity: 0; transition: opacity 0.8s; }
 .proj:nth-child(even) .proj-media { padding-right: 0; padding-left: 8%; }
 .proj-browser { position: relative; }
 .proj-screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #070C17; }
-.proj-screen img { width: 100%; height: auto; will-change: transform; }
+.proj-screen img { width: 100%; height: auto; }
 .proj-screen.live { position: relative; display: block; }
 .proj-screen.live .proj-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .proj-screen.live iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #05070C; opacity: 0; transition: opacity 0.6s var(--ease-out); }
 .proj-screen.live.is-live iframe { opacity: 1; }
+.proj-screen.live iframe { pointer-events: none; }
+.proj-screen.live.is-active iframe { pointer-events: auto; }
+.live-go { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: center; padding: 0 0.75rem 1rem; border: 0; cursor: pointer; color: var(--c-white); background: linear-gradient(to top, rgba(5, 7, 12, 0.75), rgba(5, 7, 12, 0) 45%); opacity: 0.9; transition: opacity 0.3s; }
+.live-go span { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.95rem; border-radius: 999px; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(5, 7, 12, 0.85); border: 1px solid rgba(125, 211, 252, 0.35); transition: background-color 0.3s, border-color 0.3s; }
+.live-go:hover, .live-go:focus-visible { opacity: 1; }
+.live-go:hover span, .live-go:focus-visible span { background: var(--c-electric); border-color: var(--c-electric); }
+.pframe .live-go span { font-size: 0.56rem; padding: 0.45rem 0.6rem; }
+.proj-screen.is-active .live-go { opacity: 0; pointer-events: none; }
+.live-exit { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(125, 211, 252, 0.35); background: rgba(5, 7, 12, 0.85); color: var(--c-white); font-size: 1rem; line-height: 1; cursor: pointer; display: none; }
+.proj-screen.is-active .live-exit { display: block; }
 .live-pill { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--f-mono); font-size: 0.62rem; letter-spacing: 0.12em; color: var(--c-amber); }
 .live-pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--c-amber); box-shadow: 0 0 8px var(--c-amber); }
 .proj-hint { position: absolute; left: 0; bottom: -2.2rem; display: inline-flex; align-items: center; gap: 0.5rem; }
@@ -629,7 +639,7 @@ html.rm .mq-row [aria-hidden="true"], html.no-gsap .mq-row [aria-hidden="true"],
 .contacts a, .contacts button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-family: var(--f-mono); font-size: 0.8rem; letter-spacing: 0.04em; color: #B4C2D8; transition: color var(--t-hover); }
 .contacts a:hover, .contacts button:hover { color: var(--c-ice); }
 .contacts svg { width: 16px; height: 16px; }
-.area { display: grid; gap: 1rem; padding: 1.5rem; border: 1px solid var(--c-line); border-radius: var(--r-l); background: rgba(5, 7, 12, 0.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.area { display: grid; gap: 1rem; padding: 1.5rem; border: 1px solid var(--c-line); border-radius: var(--r-l); background: rgba(5, 7, 12, 0.78); }
 .area h3 { font-size: 1.2rem; font-weight: 500; letter-spacing: -0.02em; }
 .br-map { width: 100%; height: auto; overflow: visible; }
 .br-map .outline { fill: rgba(11, 31, 58, 0.55); stroke: var(--c-ice); stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -1498,7 +1508,7 @@ function splitLines(el) {
    --------------------------------------------------------- */
 function initLenis() {
   if (RM || !HAS_GSAP || !window.Lenis) { root.classList.add('no-lenis'); return; }
-  const lenis = new window.Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+  const lenis = new window.Lenis({ lerp: 0.12, smoothWheel: true, wheelMultiplier: 1, syncTouch: false });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -1661,9 +1671,10 @@ async function initHeroScene() {
   const low = isLowEnd();
   const canvas = $('#gl');
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 1.5, alpha: true, powerPreference: 'high-performance' }); }
   catch (e) { return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1 : 1.5));
+  if ('transmissionResolutionScale' in renderer) renderer.transmissionResolutionScale = 0.5;
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
@@ -1964,6 +1975,9 @@ async function initHeroScene() {
     renderer.setScissorTest(false); renderer.clear();
   }
 
+  // compila os shaders de todas as cenas já no início (evita engasgo ao chegar em "Serviços")
+  try { renderer.compile(scene, camera); renderer.compile(sScene, sCam); } catch (e) {}
+
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => { const r = regions.find((x) => x.el === en.target); if (r) r.vis = en.isIntersecting; });
     regions.some((r) => r.vis) ? start() : stop();
@@ -2191,7 +2205,7 @@ function initProjects() {
           <span class="proj-glare" aria-hidden="true"></span>
         </div>
         <div class="pframe proj-phone"><span class="pframe-notch" aria-hidden="true"></span><div class="proj-screen live" data-live="${esc(p.url)}" data-vw="390" data-vh="760" data-title="Site da ${esc(p.nome)} ao vivo, versão celular">${poster(mPoster, `Site da ${p.nome} no celular`)}</div></div>
-        <p class="meta proj-hint"><svg aria-hidden="true"><use href="#i-down"/></svg>Role dentro das telas: é o site real, no ar</p>
+        <p class="meta proj-hint"><svg aria-hidden="true"><use href="#i-down"/></svg>Toque ou clique numa tela para navegar no site real</p>
       </div>
       <div class="proj-info">
         <div class="proj-idx"><span class="meta">P—${pad(i + 1)}</span><span class="meta">${esc(p.segmento.toUpperCase())}</span>${filled(p.ano) ? `<span class="meta">${esc(p.ano)}</span>` : ''}</div>
@@ -2206,7 +2220,7 @@ function initProjects() {
     </article>`;
   }).join('');
 
-  // Sites reais dentro das molduras: carregados só quando o projeto chega perto da tela
+  // Sites reais dentro das molduras: só carregam e recebem o mouse quando o visitante pede
   initLiveScreens(list);
 
   // Filtro (só com 4 projetos ou mais)
@@ -2236,6 +2250,7 @@ function initProjects() {
    O print fica por baixo como capa até o site carregar (ou se não houver internet). */
 function initLiveScreens(scope) {
   const screens = $$('.proj-screen.live', scope);
+  const touch = window.matchMedia('(hover: none)').matches;
   const fit = (s) => {
     const fr = s.querySelector('iframe');
     if (fr) fr.style.transform = `scale(${s.clientWidth / +s.dataset.vw})`;
@@ -2247,7 +2262,7 @@ function initLiveScreens(scope) {
     fr.src = s.dataset.live;
     fr.title = s.dataset.title;
     fr.width = s.dataset.vw; fr.height = s.dataset.vh;
-    fr.loading = 'lazy';
+    fr.tabIndex = -1;
     fr.referrerPolicy = 'strict-origin-when-cross-origin';
     fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
     fr.style.width = s.dataset.vw + 'px';
@@ -2257,12 +2272,38 @@ function initLiveScreens(scope) {
     fit(s);
     ro.observe(s);
   };
+  // O site real só recebe o mouse/dedo depois do clique em "Navegar".
+  // Assim a rolagem da página nunca fica presa dentro das telas.
+  const deactivate = (s) => {
+    if (!s.classList.contains('is-active')) return;
+    s.classList.remove('is-active');
+    const fr = s.querySelector('iframe'); if (fr) fr.tabIndex = -1;
+  };
+  const activate = (s) => {
+    screens.forEach((o) => o !== s && deactivate(o));
+    mount(s);
+    s.classList.add('is-active');
+    const fr = s.querySelector('iframe'); if (fr) fr.tabIndex = 0;
+  };
   const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => { if (en.isIntersecting) { mount(en.target); io.unobserve(en.target); } });
-  }, { rootMargin: '400px 0px' });
-  screens.forEach((s) => io.observe(s));
+    entries.forEach((en) => { if (!en.isIntersecting) deactivate(en.target); });
+  });
+  screens.forEach((s) => {
+    const label = touch ? 'Toque para navegar' : 'Clique para navegar no site';
+    s.insertAdjacentHTML('beforeend', `<button class="live-go" type="button"><span>&#9654; ${label}</span></button><button class="live-exit" type="button" aria-label="Parar de navegar no site e voltar a rolar a página">&#10005;</button>`);
+    s.querySelector('.live-go').addEventListener('click', () => activate(s));
+    s.querySelector('.live-exit').addEventListener('click', () => deactivate(s));
+    // pré-carrega quando o mouse chega perto, para abrir rápido no clique
+    s.addEventListener('pointerenter', () => mount(s), { passive: true });
+    io.observe(s);
+  });
+  // Mouse: dentro do site embutido a página não recebe eventos; quando ele volta a se mexer
+  // fora da tela ativa, a página retoma a rolagem.
+  if (!touch) document.addEventListener('pointermove', (e) => {
+    const a = screens.find((x) => x.classList.contains('is-active'));
+    if (a && !a.contains(e.target)) deactivate(a);
+  }, { passive: true });
 }
-
 /* ---------------------------------------------------------
    CASE (overlay via hash #projeto/id) + LIGHTBOX
    --------------------------------------------------------- */
