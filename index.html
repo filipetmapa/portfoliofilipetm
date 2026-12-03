@@ -487,16 +487,26 @@ html.webgl-on .svc-fallback { opacity: 0; transition: opacity 0.8s; }
 .proj-screen.live .proj-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .proj-screen.live iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #05070C; opacity: 0; transition: opacity 0.6s var(--ease-out); }
 .proj-screen.live.is-live iframe { opacity: 1; }
-.proj-screen.live iframe { pointer-events: none; }
-.proj-screen.live.is-active iframe { pointer-events: auto; }
 .live-go { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: center; padding: 0 0.75rem 1rem; border: 0; cursor: pointer; color: var(--c-white); background: linear-gradient(to top, rgba(5, 7, 12, 0.75), rgba(5, 7, 12, 0) 45%); opacity: 0.9; transition: opacity 0.3s; }
 .live-go span { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.95rem; border-radius: 999px; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(5, 7, 12, 0.85); border: 1px solid rgba(125, 211, 252, 0.35); transition: background-color 0.3s, border-color 0.3s; }
 .live-go:hover, .live-go:focus-visible { opacity: 1; }
 .live-go:hover span, .live-go:focus-visible span { background: var(--c-electric); border-color: var(--c-electric); }
 .pframe .live-go span { font-size: 0.56rem; padding: 0.45rem 0.6rem; }
-.proj-screen.is-active .live-go { opacity: 0; pointer-events: none; }
-.live-exit { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(125, 211, 252, 0.35); background: rgba(5, 7, 12, 0.85); color: var(--c-white); font-size: 1rem; line-height: 1; cursor: pointer; display: none; }
-.proj-screen.is-active .live-exit { display: block; }
+.lv { position: fixed; inset: 0; z-index: 205; display: grid; grid-template-rows: auto minmax(0, 1fr); background: rgba(3, 5, 9, 0.97); visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0s linear 0.3s; }
+.lv.is-open { visibility: visible; opacity: 1; transition: opacity 0.3s; }
+.lv-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1rem; padding: 0.85rem var(--pad-x); }
+.lv-modes { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid var(--c-line); }
+.lv-modes button { padding: 0.45rem 0.95rem; border: 0; border-radius: 999px; background: transparent; color: #B4C2D8; font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
+.lv-modes button[aria-pressed="true"] { background: var(--c-electric); color: var(--c-white); }
+.lv-act { display: inline-flex; align-items: center; gap: 1rem; }
+.lv-ext { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--c-ice); }
+.lv-ext svg { width: 13px; height: 13px; }
+.lv-stage { display: grid; place-items: center; min-height: 0; padding: 0 var(--pad-x) 1rem; }
+.lv-dev { position: relative; width: 100%; height: 100%; border-radius: var(--r-m); border: 1px solid rgba(125, 211, 252, 0.2); background: #05070C; overflow: hidden; transition: width 0.45s var(--ease-out), height 0.45s var(--ease-out), border-radius 0.45s; }
+.lv.is-mob .lv-dev { width: min(390px, 100%); height: min(844px, 100%); border-radius: 30px; border: 7px solid #0A1020; box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.25); }
+.lv-dev iframe { position: relative; z-index: 1; display: block; width: 100%; height: 100%; border: 0; background: #05070C; }
+.lv-load { position: absolute; inset: 0; display: grid; place-items: center; color: #B4C2D8; }
+@media (max-width: 760px) { .lv-modes { display: none; } .lv-stage { padding: 0 0.5rem 0.5rem; } .lv.is-mob .lv-dev { width: 100%; height: 100%; border-width: 0; border-radius: var(--r-m); } }
 .live-pill { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--f-mono); font-size: 0.62rem; letter-spacing: 0.12em; color: var(--c-amber); }
 .live-pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--c-amber); box-shadow: 0 0 8px var(--c-amber); }
 .proj-hint { position: absolute; left: 0; bottom: -2.2rem; display: inline-flex; align-items: center; gap: 0.5rem; }
@@ -1188,6 +1198,22 @@ html.anim .proj-browser, html.anim .pframe { opacity: 0; }
     <button class="icon-btn" type="button" id="case-close" aria-label="Fechar detalhes do projeto"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <div class="case-in" id="case-in"></div>
+</div>
+
+<!-- Site ao vivo em tamanho real -->
+<div class="lv" id="lv" role="dialog" aria-modal="true" aria-labelledby="lv-name">
+  <div class="lv-top">
+    <span class="meta" id="lv-name">SITE AO VIVO</span>
+    <div class="lv-modes" role="group" aria-label="Ver o site como">
+      <button type="button" data-mode="desk" aria-pressed="true">Computador</button>
+      <button type="button" data-mode="mob" aria-pressed="false">Celular</button>
+    </div>
+    <div class="lv-act">
+      <a class="lv-ext meta" id="lv-ext" href="#" target="_blank" rel="noopener noreferrer">Abrir em nova aba <svg aria-hidden="true"><use href="#i-ext"/></svg></a>
+      <button class="icon-btn" type="button" id="lv-close" aria-label="Fechar o site e voltar ao portfólio"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+  </div>
+  <div class="lv-stage"><div class="lv-dev" id="lv-dev"><p class="lv-load meta">Carregando o site…</p></div></div>
 </div>
 
 <!-- Lightbox da galeria -->
@@ -2201,10 +2227,10 @@ function initProjects() {
       <div class="proj-media">
         <div class="bframe proj-browser">
           <span class="bframe-bar"><span class="dots"><i></i><i></i><i></i></span><span class="bframe-url"><svg aria-hidden="true"><use href="#i-lock"/></svg>${esc(hostOf(p.url))}</span><span class="live-pill" aria-hidden="true"><i></i>AO VIVO</span></span>
-          <div class="proj-screen live" data-live="${esc(p.url)}" data-vw="1440" data-vh="900" data-title="Site da ${esc(p.nome)} ao vivo, versão computador">${poster(dPoster, `Página inicial do site da ${p.nome} no computador`)}</div>
+          <div class="proj-screen live" data-live="${esc(p.url)}" data-vw="1440" data-vh="900" data-name="${esc(p.nome)}" data-title="Site da ${esc(p.nome)} ao vivo, versão computador">${poster(dPoster, `Página inicial do site da ${p.nome} no computador`)}</div>
           <span class="proj-glare" aria-hidden="true"></span>
         </div>
-        <div class="pframe proj-phone"><span class="pframe-notch" aria-hidden="true"></span><div class="proj-screen live" data-live="${esc(p.url)}" data-vw="390" data-vh="760" data-title="Site da ${esc(p.nome)} ao vivo, versão celular">${poster(mPoster, `Site da ${p.nome} no celular`)}</div></div>
+        <div class="pframe proj-phone"><span class="pframe-notch" aria-hidden="true"></span><div class="proj-screen live" data-live="${esc(p.url)}" data-vw="390" data-vh="760" data-name="${esc(p.nome)}" data-title="Site da ${esc(p.nome)} ao vivo, versão celular">${poster(mPoster, `Site da ${p.nome} no celular`)}</div></div>
         <p class="meta proj-hint"><svg aria-hidden="true"><use href="#i-down"/></svg>Toque ou clique numa tela para navegar no site real</p>
       </div>
       <div class="proj-info">
@@ -2220,7 +2246,7 @@ function initProjects() {
     </article>`;
   }).join('');
 
-  // Sites reais dentro das molduras: só carregam e recebem o mouse quando o visitante pede
+  // Sites reais: o clique numa tela abre o site em tamanho real (visualizador #lv)
   initLiveScreens(list);
 
   // Filtro (só com 4 projetos ou mais)
@@ -2246,63 +2272,58 @@ function initProjects() {
   });
 }
 
-/* Monta o site real (iframe) em escala dentro de cada moldura.
-   O print fica por baixo como capa até o site carregar (ou se não houver internet). */
+/* Telas dos projetos: mostram o print e, no clique, abrem o site real em tamanho real.
+   (Um site reduzido com "scale" dentro da moldura não recebe mouse/toque de forma confiável.) */
 function initLiveScreens(scope) {
-  const screens = $$('.proj-screen.live', scope);
   const touch = window.matchMedia('(hover: none)').matches;
-  const fit = (s) => {
-    const fr = s.querySelector('iframe');
-    if (fr) fr.style.transform = `scale(${s.clientWidth / +s.dataset.vw})`;
-  };
-  const ro = new ResizeObserver((entries) => entries.forEach((en) => fit(en.target)));
-  const mount = (s) => {
-    if (s.querySelector('iframe')) return;
+  $$('.proj-screen.live', scope).forEach((s) => {
+    const mode = +s.dataset.vw < 800 ? 'mob' : 'desk';
+    const label = touch ? 'Toque para navegar' : 'Navegar no site ao vivo';
+    s.insertAdjacentHTML('beforeend', `<button class="live-go" type="button" aria-label="Abrir o site da ${esc(s.dataset.name || '')} ao vivo, versão ${mode === 'mob' ? 'celular' : 'computador'}"><span>&#9654; ${label}</span></button>`);
+    const btn = s.querySelector('.live-go');
+    btn.addEventListener('click', () => openLive(s.dataset.live, s.dataset.name, mode, btn));
+  });
+}
+
+const lv = { open: false, url: '', mode: 'desk' };
+function initLiveViewer() {
+  const el = $('#lv'); if (!el) return;
+  $('#lv-close').addEventListener('click', closeLive);
+  $$('.lv-modes button', el).forEach((b) => b.addEventListener('click', () => setLiveMode(b.dataset.mode)));
+}
+function setLiveMode(mode) {
+  const el = $('#lv');
+  lv.mode = window.matchMedia('(max-width: 760px)').matches ? 'mob' : mode;
+  el.classList.toggle('is-mob', lv.mode === 'mob');
+  $$('.lv-modes button', el).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === lv.mode)));
+}
+function openLive(url, name, mode, opener) {
+  const el = $('#lv'), dev = $('#lv-dev');
+  if (!el || !url) return;
+  $('#lv-name').textContent = (name ? name + ' — ' : '') + 'site ao vivo';
+  $('#lv-ext').href = url;
+  setLiveMode(mode);
+  if (lv.url !== url) {
+    dev.querySelector('iframe')?.remove();
     const fr = document.createElement('iframe');
-    fr.src = s.dataset.live;
-    fr.title = s.dataset.title;
-    fr.width = s.dataset.vw; fr.height = s.dataset.vh;
-    fr.tabIndex = -1;
+    fr.src = url;
+    fr.title = `Site da ${name || ''} ao vivo`;
     fr.referrerPolicy = 'strict-origin-when-cross-origin';
     fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
-    fr.style.width = s.dataset.vw + 'px';
-    fr.style.height = s.dataset.vh + 'px';
-    fr.addEventListener('load', () => s.classList.add('is-live'), { once: true });
-    s.appendChild(fr);
-    fit(s);
-    ro.observe(s);
-  };
-  // O site real só recebe o mouse/dedo depois do clique em "Navegar".
-  // Assim a rolagem da página nunca fica presa dentro das telas.
-  const deactivate = (s) => {
-    if (!s.classList.contains('is-active')) return;
-    s.classList.remove('is-active');
-    const fr = s.querySelector('iframe'); if (fr) fr.tabIndex = -1;
-  };
-  const activate = (s) => {
-    screens.forEach((o) => o !== s && deactivate(o));
-    mount(s);
-    s.classList.add('is-active');
-    const fr = s.querySelector('iframe'); if (fr) fr.tabIndex = 0;
-  };
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => { if (!en.isIntersecting) deactivate(en.target); });
-  });
-  screens.forEach((s) => {
-    const label = touch ? 'Toque para navegar' : 'Clique para navegar no site';
-    s.insertAdjacentHTML('beforeend', `<button class="live-go" type="button"><span>&#9654; ${label}</span></button><button class="live-exit" type="button" aria-label="Parar de navegar no site e voltar a rolar a página">&#10005;</button>`);
-    s.querySelector('.live-go').addEventListener('click', () => activate(s));
-    s.querySelector('.live-exit').addEventListener('click', () => deactivate(s));
-    // pré-carrega quando o mouse chega perto, para abrir rápido no clique
-    s.addEventListener('pointerenter', () => mount(s), { passive: true });
-    io.observe(s);
-  });
-  // Mouse: dentro do site embutido a página não recebe eventos; quando ele volta a se mexer
-  // fora da tela ativa, a página retoma a rolagem.
-  if (!touch) document.addEventListener('pointermove', (e) => {
-    const a = screens.find((x) => x.classList.contains('is-active'));
-    if (a && !a.contains(e.target)) deactivate(a);
-  }, { passive: true });
+    dev.appendChild(fr);
+    lv.url = url;
+  }
+  el.classList.add('is-open');
+  lv.open = true;
+  pushOverlay(el, closeLive, opener);
+  $('#lv-close').focus({ preventScroll: true });
+}
+function closeLive() {
+  const el = $('#lv');
+  if (!lv.open) return;
+  lv.open = false;
+  el.classList.remove('is-open');
+  popOverlay(el);
 }
 /* ---------------------------------------------------------
    CASE (overlay via hash #projeto/id) + LIGHTBOX
@@ -2734,6 +2755,7 @@ function boot() {
   initFinalCTA();
   initFooter();
   initLightbox();
+  initLiveViewer();
   initCase();
   initWhatsAppButton();
   applyWaLinks();
